@@ -1,0 +1,120 @@
+{% extends "pglab/base.html" %}
+{% load static humanize %}
+
+{% block title %}2. Guest Cab &amp; Transfer Logistics - Ever After &amp; Co.{% endblock %}
+
+{% block content %}
+<section class="page-header" style="background: #04132b; color: #ffffff; border-radius: 12px; padding: 28px 32px; margin-bottom: 18px;">
+    <h1 style="color: #ffffff; margin: 0 0 8px 0;">Event Management &mdash; Cab Booking  </h1>
+    <p style="color: #e2e8f0; margin: 0;">Book cabs according to your preference.</p>
+</section>
+
+{% if messages %}
+    {% for message in messages %}
+    <div style="background: {% if message.tags == 'error' %}#fee2e2; color: #991b1b; border: 1px solid #f87171{% else %}#dcfce7; color: #166534; border: 1px solid #86efac{% endif %}; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
+        {{ message }}
+    </div>
+    {% endfor %}
+{% endif %}
+
+{% include "pglab/budget_summary.html" %}
+
+<section class="card" style="margin-bottom: 20px;">
+    <h2>Assign Guest Cab <span style="font-size: 0.85rem; font-weight: 500; color: #64748b;">(Optional)</span></h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_cab">
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="event_leg">Event Leg:</label>
+                <select id="event_leg" name="event_leg">
+                    {% for val, label in leg_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="guest_id">Guest (Optional):</label>
+                <select id="guest_id" name="guest_id">
+                    <option value="">-- General / Group Transfer --</option>
+                    {% for g in guests %}
+                    <option value="{{ g.id }}">{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="pickup_point">Pickup Point:</label>
+                <select id="pickup_point" name="pickup_point">
+                    {% for val, label in bengaluru_points %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="dropoff_point">Drop-off Point:</label>
+                <select id="dropoff_point" name="dropoff_point">
+                    {% for val, label in bengaluru_points %}
+                    <option value="{{ val }}" {% if val == "Indiranagar" %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="cab_type">Vehicle Type:</label>
+                <select id="cab_type" name="cab_type">
+                    {% for val, label in cab_types %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="estimated_fare">Estimated Fare (₹, optional):</label>
+                <input type="number" step="0.01" min="0" id="estimated_fare" name="estimated_fare" placeholder="Auto by cab type">
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Assign Cab</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Assigned Guest Cabs</h2>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                    <th style="padding: 12px;">Leg</th>
+                    <th style="padding: 12px;">Guest</th>
+                    <th style="padding: 12px;">Route</th>
+                    <th style="padding: 12px;">Cab</th>
+                    <th style="padding: 12px;">Fare</th>
+                    <th style="padding: 12px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in cab_requests %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px;">{{ c.event_leg }}</td>
+                    <td style="padding: 12px;">{% if c.guest %}{{ c.guest.name }}{% else %}Group Transfer{% endif %}</td>
+                    <td style="padding: 12px;">{{ c.pickup_point }} &rarr; {{ c.dropoff_point }}</td>
+                    <td style="padding: 12px;">{{ c.get_cab_type_display }}</td>
+                    <td style="padding: 12px;">₹{{ c.estimated_fare|floatformat:2|intcomma }}</td>
+                    <td style="padding: 12px;">
+                        <a href="{% url 'delete_cab_request' c.pk %}" style="color: #dc2626; text-decoration: none; font-weight: 600;">Remove</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 16px; text-align: center; color: #64748b;">No cabs assigned yet (optional).</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

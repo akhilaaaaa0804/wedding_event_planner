@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Wedding Planning System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .logout-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #d9534f;
+            text-decoration: none;
+        }
+        .logout-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Admin Oversight Dashboard</h1>
+        <p>Logged in as Admin: <strong>{{ request.user.username }}</strong></p>
+
+        <h2>Registered Users & Wedding Profiles</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Couple Names</th>
+                    <th>Wedding Date</th>
+                    <th>Budget (₹)</th>
+                    <th>Venue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users_with_weddings %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email|default:"N/A" }}</td>
+                    <td>
+                        {% if u.weddingprofile %}
+                            {{ u.weddingprofile.partner_one_name }} & {{ u.weddingprofile.partner_two_name }}
+                        {% else %}
+                            <em>No profile created</em>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.weddingprofile.wedding_date|default:"Not set" }}</td>
+                    <td>{{ u.weddingprofile.budget|default:"0.00" }}</td>
+                    <td>{{ u.weddingprofile.venue|default:"Not set" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a class="logout-link" href="{% url 'logout' %}">Log Out</a>
+    </div>
+
+</body>
+</html>

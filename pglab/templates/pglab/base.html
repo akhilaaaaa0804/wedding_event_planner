@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ever After &amp; Co.{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'pglab/stle.css' %}">
+</head>
+<body class="{{ page_theme|default:'' }}">
+    {% block header %}
+    <header class="site-header">
+        <nav class="nav-boxes">
+            <a href="{% url 'home' %}" class="nav-box">Home</a>
+            <a href="{% url 'guest_list' %}" class="nav-box">Guest &amp; Management</a>
+            <a href="{% url 'event_planner' %}" class="nav-box">Event Management</a>
+            <a href="{% url 'contact' %}" class="nav-box">Contact</a>
+            <a href="{% url 'logout' %}" class="nav-box" style="margin-left: auto;" onclick="return confirm('Do you want to sign out?');">Sign Out</a>
+        </nav>
+    </header>
+    {% endblock %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Ever After &amp; Co. Wedding Planning</p>
+    </footer>
+
+    <script src="{% static 'pglab/script.js' %}"></script>
+</body>
+</html>

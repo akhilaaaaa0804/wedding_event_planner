@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard - Ever After & Co.</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+        nav a:hover {
+            color: #3498db;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .welcome-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .welcome-card h2 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .card h3 {
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+        .card p {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Ever After & Co. | User Portal</h1>
+        <nav>
+            <a href="/dashboard/">Home</a>
+            <a href="/guests/">Guest List</a>
+            <a href="/budget/update/">Budget</a>
+            <a href="/contact/">Contact Us</a>
+            <a href="/accounts/logout/">Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h2>Welcome, {{ request.user.first_name|default:request.user.username }}!</h2>
+            <p>Manage your wedding planning details, track your budget, organize your guest list, and reach out to support all in one place.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Guest List</h3>
+                <p>Add, update, or remove wedding guests and manage RSVPs.</p>
+                <a href="/guests/" class="btn">Manage Guests</a>
+            </div>
+            <div class="card">
+                <h3>Budget Tracker</h3>
+                <p>Modify and track your wedding expenses and allocations.</p>
+                <a href="/budget/update/" class="btn">Update Budget</a>
+            </div>
+            <div class="card">
+                <h3>Contact Us</h3>
+                <p>Get in touch with our support team for any assistance.</p>
+                <a href="/contact/" class="btn">Contact Support</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

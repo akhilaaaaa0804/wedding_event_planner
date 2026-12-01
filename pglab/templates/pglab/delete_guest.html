@@ -1,0 +1,25 @@
+{% extends 'pglab/base.html' %}
+
+{% block title %}Delete Guest Confirmation{% endblock %}
+
+{% block content %}
+<section style="max-width: 500px; margin: 30px auto;">
+    <!-- CONFIRMATION BOX -->
+    <div style="border: 2px solid #c0392b; background-color: #fdf2f2; padding: 25px; border-radius: 8px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        <h2 style="color: #c0392b; margin-bottom: 12px; border: none;">Confirm Deletion</h2>
+        <p style="font-size: 1rem; margin-bottom: 20px;">
+            Are you sure you want to delete guest <strong>"{{ guest.name }}"</strong>?
+        </p>
+        
+        <form method="post" style="background: none; border: none; padding: 0;">
+            {% csrf_token %}
+            <button type="submit" style="background-color: #c0392b; color: white; padding: 10px 22px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-right: 10px;">
+                Yes, Delete
+            </button>
+            <a href="{% url 'guest_list' %}" style="display: inline-block; padding: 9px 18px; background-color: #5a6b7c; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">
+                Cancel
+            </a>
+        </form>
+    </div>
+</section>
+{% endblock %}

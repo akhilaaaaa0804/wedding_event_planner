@@ -1,0 +1,35 @@
+{% extends 'pglab/base.html' %}
+{% load static %}
+
+{% block title %}Ever After &amp; Co. - Wedding Planning{% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+    <h1>Welcome to Ever After &amp; Co.</h1>
+    <p>Your complete intimate wedding planner.</p>
+</section>
+
+<section class="services-section">
+    <h2>Core Services</h2>
+    <div class="grid">
+        {% for service in services %}
+        <div class="card">
+            <h3>{{ service.title }}</h3>
+            <p>{{ service.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="gallery-section">
+    <h2>Inspiration Gallery</h2>
+    <div class="gallery-container">
+        {% for item in gallery_images %}
+        <div class="gallery-item">
+            <img src="{% static item.url %}" alt="{{ item.caption }}">
+            <p>{{ item.caption }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

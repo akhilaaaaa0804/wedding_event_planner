@@ -1,0 +1,124 @@
+{% extends "pglab/base.html" %}
+{% load static humanize %}
+
+{% block title %}1. Event &amp; Decor Planning - Ever After &amp; Co.{% endblock %}
+
+{% block content %}
+<section class="page-header" style="background: #04132b; color: #ffffff; border-radius: 12px; padding: 28px 32px; margin-bottom: 18px;">
+    <h1 style="color: #ffffff; margin: 0 0 8px 0;">Event Management &mdash;  Event &amp; Decor Planning</h1>
+    <p style="color: #e2e8f0; margin: 0;">Customise your events with us.</p>
+</section>
+
+{% if messages %}
+    {% for message in messages %}
+    <div style="background: {% if message.tags == 'error' %}#fee2e2; color: #991b1b; border: 1px solid #f87171{% else %}#dcfce7; color: #166534; border: 1px solid #86efac{% endif %}; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
+        {{ message }}
+    </div>
+    {% endfor %}
+{% endif %}
+
+{% include "pglab/budget_summary.html" %}
+
+<section class="card" style="margin-bottom: 20px;">
+    <h2>Event &amp; Decor Plan <span style="font-size: 0.85rem; font-weight: 500; color: #64748b;">(Optional)</span></h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_plan">
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="event_type">Event Type:</label>
+                <select id="event_type" name="event_type">
+                    {% for val, label in event_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="preferred_zone">Preferred Bengaluru Zone:</label>
+                <select id="preferred_zone" name="preferred_zone">
+                    {% for val, label in zone_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="style_name">Decor Style:</label>
+                <select id="style_name" name="style_name">
+                    {% for val, label in decor_styles %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="decor_cost">Decor Package Tier:</label>
+                <select id="decor_cost" name="decor_cost">
+                    {% for val, label in decor_cost_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="stylist_package">Stylist Package:</label>
+                <select id="stylist_package" name="stylist_package">
+                    {% for val, label in stylist_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="custom_theme">Custom Theme / Palette:</label>
+                <input type="text" id="custom_theme" name="custom_theme" placeholder="e.g., Pastel Ivory &amp; Gold">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Event Notes:</label>
+            <input type="text" id="notes" name="notes" placeholder="Venue timing, mandap setup notes, etc.">
+        </div>
+
+        <button type="submit" class="btn">Save Event &amp; Decor Plan</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Saved Event &amp; Decor Plans</h2>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                    <th style="padding: 12px;">Event</th>
+                    <th style="padding: 12px;">Zone</th>
+                    <th style="padding: 12px;">Decor Style</th>
+                    <th style="padding: 12px;">Decor Cost</th>
+                    <th style="padding: 12px;">Stylist</th>
+                    <th style="padding: 12px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p, d in event_entries %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px;">{{ p.get_event_type_display }}</td>
+                    <td style="padding: 12px;">{{ p.preferred_zone }}</td>
+                    <td style="padding: 12px;">{{ d.style_name }}{% if d.custom_theme %} ({{ d.custom_theme }}){% endif %}</td>
+                    <td style="padding: 12px;">₹{{ d.decor_cost|floatformat:2|intcomma }}</td>
+                    <td style="padding: 12px;">{{ p.stylist_package }} (₹{{ p.stylist_cost|floatformat:2|intcomma }})</td>
+                    <td style="padding: 12px;">
+                        <a href="{% url 'delete_event_plan' p.pk %}" style="color: #dc2626; text-decoration: none; font-weight: 600;">Remove</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 16px; text-align: center; color: #64748b;">No event &amp; decor plans added yet (optional).</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

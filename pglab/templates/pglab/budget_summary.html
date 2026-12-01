@@ -1,0 +1,68 @@
+{% load humanize %}
+<section class="card" style="margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+        <h2 style="margin: 0;">Budget Overview</h2>
+
+        <!-- Single navigation control between the 3 Event Management pages -->
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <label for="event-page-switcher" style="font-weight: 600; margin: 0;">Go to Page:</label>
+            <select id="event-page-switcher" onchange="if (this.value) window.location.href = this.value;">
+                <option value="{% url 'event_planner' %}" {% if active_planner_tab == 'decor' %}selected{% endif %}>1. Event &amp; Decor</option>
+                <option value="{% url 'cab_logistics' %}" {% if active_planner_tab == 'cabs' %}selected{% endif %}>2. Guest Cabs</option>
+                <option value="{% url 'bouquet_selection' %}" {% if active_planner_tab == 'bouquet' %}selected{% endif %}>3. Bouquets</option>
+            </select>
+        </div>
+    </div>
+
+    <form method="post" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_budget">
+        <div class="form-group" style="margin-bottom: 0; min-width: 220px;">
+            <label for="total_budget">Total Budget (₹):</label>
+            <input type="number" step="0.01" min="0" id="total_budget" name="total_budget" value="{{ budget.total_budget }}" required>
+        </div>
+        <button type="submit" class="btn">Update Budget</button>
+    </form>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;">
+        <div style="background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 0.85rem; color: #475569;">Total Budget</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">₹{{ budget.total_budget|floatformat:2|intcomma }}</div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 0.85rem; color: #475569;">Current Expenditures</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">₹{{ budget.current_expenditures|floatformat:2|intcomma }}</div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 0.85rem; color: #475569;">Remaining Balance</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: {% if projected_remaining < 0 %}#dc2626{% else %}#166534{% endif %};">
+                ₹{{ projected_remaining|floatformat:2|intcomma }}
+            </div>
+        </div>
+
+        {% if event_entries %}
+        <div style="background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 0.85rem; color: #475569;">Event Cost</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">
+                ₹{{ total_decor_cost|add:total_stylist_cost|floatformat:2|intcomma }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if cab_requests %}
+        <div style="background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 0.85rem; color: #475569;">Cab Fares</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">₹{{ total_cab_fare|floatformat:2|intcomma }}</div>
+        </div>
+        {% endif %}
+
+        {% if total_bouquet_cost > 0 or active_planner_tab == 'bouquet' %}
+        <div style="background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 0.85rem; color: #475569;">Bouquet Total</div>
+            <div style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">₹{{ total_bouquet_cost|floatformat:2|intcomma }}</div>
+        </div>
+        {% endif %}
+    </div>
+</section>

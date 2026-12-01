@@ -1,0 +1,74 @@
+{% extends 'pglab/base.html' %}
+{% load static %}
+
+{% block title %}Add New Guest - Ever After &amp; Co.{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Add New Guest</h1>
+    <p>Add a guest entry along with RSVP status, table assignment, and dietary preference.</p>
+</section>
+
+{% if error %}
+<div style="background: #fee2e2; color: #991b1b; border: 1px solid #f87171; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px;">
+    <strong>Validation Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+<section class="card">
+    <form method="post" action="{% url 'add_guest' %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="name">Guest Name:</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ form_data.name|default:'' }}"
+                placeholder="Enter guest full name"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">RSVP Status:</label>
+            <select id="status" name="status">
+                <option value="Pending" {% if form_data.status == "Pending" or not form_data.status %}selected{% endif %}>Pending</option>
+                <option value="Confirmed" {% if form_data.status == "Confirmed" %}selected{% endif %}>Confirmed</option>
+                <option value="Declined" {% if form_data.status == "Declined" %}selected{% endif %}>Declined</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="table_number">Table Number (1–10):</label>
+            <input
+                type="number"
+                id="table_number"
+                name="table_number"
+                min="1"
+                max="10"
+                value="{{ form_data.table_number|default:'' }}"
+                placeholder="e.g. 1"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="diet">Dietary Preference:</label>
+            <input
+                type="text"
+                id="diet"
+                name="diet"
+                value="{{ form_data.diet|default:'' }}"
+                placeholder="e.g. Vegetarian, Non-Veg, Vegan, Jain"
+            >
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <button type="submit">Save Guest</button>
+            <a href="{% url 'guest_list' %}" class="btn">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

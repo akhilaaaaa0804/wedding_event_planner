@@ -1,0 +1,209 @@
+{% extends "pglab/base.html" %}
+{% load static humanize %}
+
+{% block title %}3. Custom Bouquet Selection - Ever After &amp; Co.{% endblock %}
+
+{% block content %}
+<section class="page-header" style="background: #04132b; color: #ffffff; border-radius: 12px; padding: 28px 32px; margin-bottom: 18px;">
+    <h1 style="color: #ffffff; margin: 0 0 8px 0;">Event Management &mdash;  Custom Bouquet Selection</h1>
+    <p style="color: #e2e8f0; margin: 0;"> Customize floral bouquets with the season's fresh flowers.</p>
+</section>
+
+{% if messages %}
+    {% for message in messages %}
+    <div style="background: {% if message.tags == 'error' %}#fee2e2; color: #991b1b; border: 1px solid #f87171{% else %}#dcfce7; color: #166534; border: 1px solid #86efac{% endif %}; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
+        {{ message }}
+    </div>
+    {% endfor %}
+{% endif %}
+
+{% include "pglab/budget_summary.html" %}
+
+<section class="card" style="margin-bottom: 20px;">
+    <h2>Custom Bouquet Selection <span style="font-size: 0.85rem; font-weight: 500; color: #64748b;">(Optional)</span></h2>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_bouquet">
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="bouquet_event_type">Event:</label>
+                <select id="bouquet_event_type" name="event_type" required>
+                    <option value="">-- Select Event --</option>
+                    {% for val, label in event_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="bouquet_required">Bouquet Required:</label>
+                <select id="bouquet_required" name="bouquet_required" onchange="toggleBouquetFlowers()">
+                    <option value="No">No</option>
+                    <option value="Yes" selected>Yes</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="bouquet_style_notes">Bouquet Style Notes:</label>
+                <input type="text" id="bouquet_style_notes" name="style_notes" placeholder="e.g., Soft blush hand-tied bridal bouquet">
+            </div>
+        </div>
+
+        <div id="bouquet-flower-section" style="border-top: 1px solid #e2e8f0; padding-top: 14px;">
+            <p style="font-weight: 600; margin-bottom: 8px;">Available Flowers &amp; Prices:</p>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                            <th style="padding: 12px;">Flower</th>
+                            <th style="padding: 12px;">Price per Unit</th>
+                            <th style="padding: 12px;">Quantity</th>
+                            <th style="padding: 12px;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for flower in available_flowers %}
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 12px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img
+                                        src="{{ flower.thumbnail_url }}"
+                                        alt="{{ flower.name }}"
+                                        style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; flex-shrink: 0;"
+                                    >
+                                    <span>{{ flower.name }}</span>
+                                </div>
+                            </td>
+                            <td style="padding: 12px;">₹{{ flower.price_per_unit|floatformat:2|intcomma }} / {{ flower.unit_label }}</td>
+                            <td style="padding: 12px;">
+                                <input
+                                    type="number"
+                                    min="0"
+                                    value="0"
+                                    name="flower_qty_{{ flower.id }}"
+                                    class="bouquet-qty-input"
+                                    data-price="{{ flower.price_per_unit }}"
+                                    data-subtotal-id="flower-sub-{{ flower.id }}"
+                                    oninput="recalculateBouquetPreview()"
+                                    style="width: 82px;"
+                                >
+                            </td>
+                            <td style="padding: 12px;" id="flower-sub-{{ flower.id }}">₹0.00</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="padding: 16px; text-align: center; color: #64748b;">No flowers available in catalog.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 14px; padding: 12px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                <div style="font-size: 0.85rem; color: #475569;">Calculated Bouquet Price</div>
+                <div id="bouquet-live-total" style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">₹0.00</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+            <button type="submit" class="btn">Save Bouquet Selection</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Saved Bouquet Selections</h2>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                    <th style="padding: 12px;">Event Plan</th>
+                    <th style="padding: 12px;">Bouquet Required</th>
+                    <th style="padding: 12px;">Selected Flowers</th>
+                    <th style="padding: 12px;">Style Notes</th>
+                    <th style="padding: 12px;">Bouquet Total</th>
+                    <th style="padding: 12px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in event_bouquets %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 12px;">{{ b.event_plan.get_event_type_display }}</td>
+                    <td style="padding: 12px;">{{ b.bouquet_required }}</td>
+                    <td style="padding: 12px;">
+                        {% if b.bouquet_required == "Yes" %}
+                            {% for item in b.items.all %}
+                                <div>{{ item.flower.name }} &times; {{ item.quantity }} (₹{{ item.line_total|floatformat:2|intcomma }})</div>
+                            {% empty %}
+                                <span style="color: #64748b;">No stems selected</span>
+                            {% endfor %}
+                        {% else %}
+                            <span style="color: #64748b;">Not required</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">{{ b.style_notes|default:"—" }}</td>
+                    <td style="padding: 12px; font-weight: 600;">₹{{ b.total_bouquet_cost|floatformat:2|intcomma }}</td>
+                    <td style="padding: 12px;">
+                        <a href="{% url 'delete_event_bouquet' b.pk %}" style="color: #dc2626; text-decoration: none; font-weight: 600;">Remove</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 16px; text-align: center; color: #64748b;">No bouquet selections saved yet (optional).</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+function formatINR(amount) {
+    return "₹" + Number(amount || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function toggleBouquetFlowers() {
+    const reqSelect = document.getElementById("bouquet_required");
+    const section = document.getElementById("bouquet-flower-section");
+    if (!reqSelect || !section) return;
+
+    if (reqSelect.value === "Yes") {
+        section.style.display = "block";
+        recalculateBouquetPreview();
+    } else {
+        section.style.display = "none";
+        document.querySelectorAll(".bouquet-qty-input").forEach((inp) => {
+            inp.value = 0;
+        });
+        recalculateBouquetPreview();
+    }
+}
+
+function recalculateBouquetPreview() {
+    let total = 0;
+    document.querySelectorAll(".bouquet-qty-input").forEach((inp) => {
+        const price = parseFloat(inp.dataset.price || "0") || 0;
+        const qty = Math.max(0, parseInt(inp.value || "0", 10) || 0);
+        const sub = price * qty;
+        total += sub;
+
+        const subCell = document.getElementById(inp.dataset.subtotalId);
+        if (subCell) {
+            subCell.textContent = formatINR(sub);
+        }
+    });
+
+    const totalEl = document.getElementById("bouquet-live-total");
+    if (totalEl) {
+        totalEl.textContent = formatINR(total);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", toggleBouquetFlowers);
+</script>
+{% endblock %}

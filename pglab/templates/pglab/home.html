@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ever After & Co. - Wedding Planner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .tagline {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .role-box {
+            background: #fdfdfd;
+            border: 1px solid #e1e8ed;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .role-box:hover {
+            border-color: #3498db;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.15);
+        }
+        .role-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #34495e;
+            margin-bottom: 8px;
+        }
+        .role-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        .btn-admin {
+            background-color: #2c3e50;
+        }
+        .btn-admin:hover {
+            background-color: #1a252f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Ever After & Co.</h1>
+        <div class="tagline">Your Complete Intimate Wedding Planner.</div>
+
+        <!-- Admin Option -->
+        <div class="role-box">
+            <div class="role-title">Admin Portal</div>
+            <div class="role-desc">Manage the system as a whole, oversee all accounts, and monitor platform data.</div>
+            <a href="/admin/" class="btn btn-admin">Login as Admin</a>
+        </div>
+
+        <!-- User Option -->
+        <div class="role-box">
+            <div class="role-title">User Portal</div>
+            <div class="role-desc">Plan your wedding, update guest lists, track budgets, and customize food options.</div>
+            <a href="/accounts/login/" class="btn">Login as User</a>
+        </div>
+    </div>
+
+</body>
+</html>
